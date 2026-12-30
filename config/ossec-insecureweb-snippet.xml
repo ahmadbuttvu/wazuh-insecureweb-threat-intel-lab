@@ -1,0 +1,86 @@
+<!-- InsecureWeb CDB Lists under <ruleset> (/var/ossec/etc/ossec.conf) -->
+<list>etc/lists/insecureweb-ip</list>
+<list>etc/lists/insecureweb-domain</list>
+<list>etc/lists/insecureweb-hostname</list>
+<list>etc/lists/insecureweb-md5</list>
+<list>etc/lists/insecureweb-sha256</list>
+
+<!-- Test Syslog Source (/var/ossec/etc/ossec.conf) -->
+<localfile>
+  <log_format>syslog</log_format>
+  <location>/var/log/insecure_web.log</location>
+</localfile>
+```[cite: 23]
+
+---
+
+### 2. `rules/insecureweb_rules.xml`
+1. **Add file → Create new file** click karein.
+2. **Name your file...** mein likhein: `rules/insecureweb_rules.xml`
+3. Neeche wala XML paste karein aur **Commit changes...** click karein:
+
+```xml
+<group name="insecureweb,threat_intel,">
+
+  <!-- Malicious source IP -->
+  <rule id="110001" level="12">
+    <if_sid>5716</if_sid>
+    <list field="srcip" lookup="address_match_key">etc/lists/insecureweb-ip</list>
+    <description>Malicious Source IP Found in InsecureWeb Threat Intel: $(srcip)</description>
+    <group>insecureweb_ip,malicious_ip,</group>
+  </rule>
+
+  <!-- Malicious destination IP -->
+  <rule id="110002" level="12">
+    <list field="dstip" lookup="address_match_key">etc/lists/insecureweb-ip</list>
+    <description>Malicious Destination IP Found in InsecureWeb Threat Intel: $(dstip)</description>
+    <group>insecureweb_ip,malicious_ip,</group>
+  </rule>
+
+  <!-- Malicious domain / host -->
+  <rule id="110003" level="12">
+    <list field="host" lookup="match_key">etc/lists/insecureweb-domain</list>
+    <description>Malicious Domain Found in InsecureWeb Threat Intel: $(host)</description>
+    <group>insecureweb_domain,malicious_domain,</group>
+  </rule>
+
+  <!-- Malicious DNS query -->
+  <rule id="110004" level="12">
+    <list field="dns.query" lookup="match_key">etc/lists/insecureweb-domain</list>
+    <description>Malicious DNS Query Found in InsecureWeb Threat Intel: $(dns.query)</description>
+    <group>insecureweb_domain,malicious_domain,dns,</group>
+  </rule>
+
+  <!-- Malicious hostname -->
+  <rule id="110005" level="12">
+    <list field="hostname" lookup="match_key">etc/lists/insecureweb-hostname</list>
+    <description>Malicious Hostname Found in InsecureWeb Threat Intel: $(hostname)</description>
+    <group>insecureweb_hostname,malicious_hostname,</group>
+  </rule>
+
+  <!-- Malicious MD5 -->
+  <rule id="110006" level="13">
+    <list field="md5" lookup="match_key">etc/lists/insecureweb-md5</list>
+    <description>Malicious MD5 Hash Found in InsecureWeb Threat Intel: $(md5)</description>
+    <group>insecureweb_hash,malicious_file,</group>
+  </rule>
+
+  <!-- Malicious SHA256 -->
+  <rule id="110007" level="13">
+    <list field="sha256" lookup="match_key">etc/lists/insecureweb-sha256</list>
+    <description>Malicious SHA256 Hash Found in InsecureWeb Threat Intel: $(sha256)</description>
+    <group>insecureweb_hash,malicious_file,</group>
+  </rule>
+
+</group>
+```[cite: 24]
+
+---
+
+### Optional Safety File: `.gitignore`
+Agar CLI/local git se kabhi sync script ya env files push karne ka chance ho to root mein `.gitignore` add kar dein:
+```text
+.env
+*.env
+*.key
+*.pem
