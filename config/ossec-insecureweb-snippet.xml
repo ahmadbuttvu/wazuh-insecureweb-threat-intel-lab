@@ -73,14 +73,3 @@
   </rule>
 
 </group>
-```[cite: 24]
-
----
-
-### Optional Safety File: `.gitignore`
-Agar CLI/local git se kabhi sync script ya env files push karne ka chance ho to root mein `.gitignore` add kar dein:
-```text
-.env
-*.env
-*.key
-*.pem
